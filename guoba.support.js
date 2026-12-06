@@ -68,7 +68,7 @@ export function supportGuoba() {
       name: 'dsh-chat',
       title: 'DSH-Chat',
       author: 'DSH-Chat contributors',
-      description: 'Yunzai + NapCat + 本地 DSH 后端的 QQ 聊天插件',
+      description: 'Yunzai + 本地 DSH 后端的 QQ 聊天插件',
       isV3: true,
       isV2: false,
     },

@@ -10,7 +10,7 @@
 
 ## 1. 背景与目标
 
-当前 QQ 接入是「Yunzai + NapCat」和「DSH + dsh-onebot-qq」两套并存：
+当前 QQ 接入是「Yunzai + OneBot v11 协议端」和「DSH + dsh-onebot-qq」两套并存：
 
 - Yunzai 负责 QQ 登录、`#` 命令、群管；
 - DSH 负责 AI 对话，但通过独立 OneBot 插件直连 QQ，和 Yunzai 抢同一批消息；
@@ -18,7 +18,7 @@
 
 目标是在 **Yunzai 内**做一个聊天插件：
 
-1. Yunzai / NapCat 保持主框架，不换 QQ 网关；
+1. Yunzai / OneBot v11 协议端保持主框架，不换 QQ 网关；
 2. 每个 QQ 私聊、群聊映射到一个 **DSH 会话**；
 3. 模型可在面板切换；
 4. 具备简化 Harness 的能力：会话、工具、权限、记忆、定时任务、日志；
@@ -33,7 +33,7 @@ DSH 上游是完整 monorepo（约 2.2 万个文件，含 desktop、web、插件
 
 1. 先用 **组合减法**：在 fork 里新增 `qq` profile，只挂聊天必需模块；
 2. 稳定后再做 **源码减法**：删除 desktop/web/market 等应用与 bundle；
-3. 不把 QQ 接入做进 DSH 内核，QQ 仍由 Yunzai/NapCat 负责。
+3. 不把 QQ 接入做进 DSH 内核，QQ 仍由 Yunzai/OneBot v11 协议端负责。
 
 ---
 
@@ -73,7 +73,7 @@ DSH 上游是完整 monorepo（约 2.2 万个文件，含 desktop、web、插件
 QQ
  │
  ▼
-NapCat（OneBot v11）
+OneBot v11 协议端
  │
  ▼
 Yunzai
@@ -394,7 +394,7 @@ plugins/dsh-chat/
 ## 6. 消息流
 
 ```text
-1. NapCat 收到消息
+1. OneBot v11 协议端收到消息
 2. 插件预处理
    ├─ 去重
    ├─ 识别 @ / 前缀 / 私聊
@@ -886,7 +886,7 @@ models:
 | 记忆成本 | 每轮抽取烧 token | 便宜模型、批量抽取、限额 |
 | 自学习漂移 | 人格越学越偏 | 候选审批、版本回滚、每日上限 |
 | 锅巴表达力不足 | 复杂面板 schema 不够 | 自定义组件/独立页面 |
-| NapCat 接口缺失 | 空间/表情能力不全 | 先探测，降级文本/图片 |
+| 协议端接口缺失 | 空间/表情能力不全 | 先探测，降级文本/图片 |
 | 群聊刷屏 | 多人同时发 | 队列、限流、合并、冷却 |
 | 安全修复滞后 | 冻结 fork 漏掉 CVE | 按 4.7 月度审计、按级别 cherry-pick / 依赖升级 |
 | OFM 已 deprecated | 2.1.0 后不再维护，可能不兼容 rc.3 | 固定版本，Phase 0 验证；失效则只用 `deepseek-account` |

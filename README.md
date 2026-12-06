@@ -1,8 +1,8 @@
 # DSH-Chat
 
-Yunzai / NapCat 的 QQ 聊天插件，通过 ACP stdio 托管固定 DSH fork，使用受控 MCP 工具处理 QQ 操作。设计来源见 `docs/DESIGN.md`。
+Yunzai 的 QQ 聊天插件，通过 ACP stdio 托管固定 DSH fork，使用受控 MCP 工具处理 QQ 操作。设计来源见 `docs/DESIGN.md`。
 
-这是 **0.1.0 源码交付包**。插件及模拟集成测试已实现；包内不含 Yunzai、NapCat、编译后的 DSH、node_modules、登录态或模型额度。真实 QQ + DSH 订阅环境的端到端验收需在部署机完成。详细结果见 `docs/VALIDATION.md`。
+这是 **0.1.0 源码交付包**。插件及模拟集成测试已实现；包内不含 Yunzai、QQ 协议端、编译后的 DSH、node_modules、登录态或模型额度。真实 QQ + DSH 订阅环境的端到端验收需在部署机完成。详细结果见 `docs/VALIDATION.md`。
 
 ## 环境
 
@@ -96,7 +96,7 @@ Yunzai / NapCat 的 QQ 聊天插件，通过 ACP stdio 托管固定 DSH fork，�
 - **本轮安全修复仍需真实验收。** 历史后端 smoke/prompt 记录见 [验证记录](docs/VALIDATION.md)，本轮没有启动真实后端或连接 QQ，不能沿用历史结果认定新策略可用。
 - **L1 组合减法已提供，L2 源码删除未实施。** 构建仍依照 fork 原有构建图。详见 `SUBTRACTION.md`。
 - **OFM 已内置，历史探测不代表当前可用。** 账号 provider 白名单仅 `deepseek-account`，unknown（包括未列入账号白名单且未命中 free 分类的 region provider）拒绝；仅使用 ACP 实际公布且信任可确认的模型。当前安全修复未复验真实后端，详见 [验证记录](docs/VALIDATION.md)。
-- **QQ 空间需要真实能力适配器。** NapCat 接口因实现而异，默认报告不支持；支持注入 `bot.qzone.post/comment/like`。不会发送猜测的 OneBot action。评论还需显式开启。
+- **QQ 空间需要真实能力适配器。** 空间接口因协议端实现而异，默认报告不支持；支持注入 `bot.qzone.post/comment/like`。不会发送猜测的 OneBot action。评论还需显式开启。
 - **图片信件、视觉自动打标、向量检索、表情预览墙及高级锅巴管理页未实现。** 图片信件返回不支持，文本/文件信件可用；记忆使用 FTS5 与中文子串检索。
 - **固定 ACP 仅提供上下文 used/size。** 没有每轮 input/output/reasoning token 或价格，因此不生成虚构费用统计。数据库保留扩展字段。
 - `merged` 输出将一轮文本合并为单条普通消息，最长 20000 字符；不是 QQ 合并转发节点。长回复建议使用默认 split。

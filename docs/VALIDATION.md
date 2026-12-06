@@ -53,7 +53,7 @@
 - 本轮严格安全修复未连接真实 backend 或 QQ；需验证每 turn MCP close/resume 重挂、严格 model 返回、跨信任新 session、账号备用、免费敏感/图片拒绝、同机多账号隔离和 WebUI 并发取消。历史模型 prompt 成功不证明这些新路径可用。
 
 - **最小构建图尚未落地**：当前是"预构建产物 + 裁剪后的安装"，`pnpm build:artifacts` 的构建图仍包含 client/web/desktop；重建需先还原 `D:\dsh-qq-trim\src-*` 并 `pnpm install`。
-- 未连接真实 QQ/NapCat 完成收发验收（插件路径已用真实后端 + 假适配器验证到回复）。
+- 未连接真实 QQ/协议端完成收发验收（插件路径已用真实后端 + 假适配器验证到回复）。
 - 未取得运行内存、首字延迟分布、模型每轮 token/费用数据；固定 ACP 只报告上下文 `used/size`。
 
 部署顺序：构建/准备后端 → backend-prepare（会装入内置 OFM）→ 独立账号登录 → doctor → backend-smoke → 白名单测试群文本 → MCP 文本工具 → 模型切换 → 重启恢复 → 取消/超时 → 按需逐项启用扩展。真实发送验收由部署者在自己的账号环境执行。

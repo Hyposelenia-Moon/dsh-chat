@@ -44,13 +44,16 @@ test('old MCP URL cannot obtain next master turn and bots never share credential
 });
 
 
-test('sendText preserves CQ commands as explicit text across native and OneBot paths',async()=>{
+test('sendText preserves CQ commands as explicit text',async()=>{
   const text='[CQ:at,qq=all][CQ:image,file=file:///private]';
   const calls=[];
   const native=new QQAdapter({bot:{pickGroup:()=>({sendMsg:async content=>calls.push(content)})}});
   await native.sendText('group:123',text);
   assert.deepEqual(calls,[{type:'text',text}]);
-  const onebot=new QQAdapter({bot:{callApi:async (_action,params)=>{calls.push(params.message);return {};}}});
-  await onebot.sendText('group:123',text);
-  assert.deepEqual(calls[1],[{type:'text',data:{text}}]);
+  const quoted=new QQAdapter();
+  const sent=[];
+  await quoted.fromEvent({message_type:'group',group_id:123,user_id:456,self_id:789,
+    message:[{type:'text',data:{text:'x'}}],reply:async content=>sent.push(content)});
+  await quoted.sendText('group:123',text);
+  assert.deepEqual(sent,[{type:'text',text}]);
 });

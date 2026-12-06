@@ -62,18 +62,15 @@ test('Yunzai event reply, quote, mention and explicit reply segments work', asyn
   assert.throws(() => adapter.mention('group:123', 'all'), /有效/);
 });
 
-test('Yunzai pickGroup and NapCat callApi are supported without arbitrary API exposure', async () => {
+test('Yunzai pickGroup sends messages without exposing arbitrary API calls', async () => {
   const sent = [];
   const adapter = new QQAdapter({ bot: { pickGroup: id => ({ sendMsg: content => sent.push({ id, content }) }) } });
   await adapter.sendText('group:123', '内容');
   assert.deepEqual(sent, [{ id: 123, content: {type:'text',text:'内容'} }]);
-  const calls = [];
-  const onebot = new QQAdapter({ bot: { callApi: async (action, params) => calls.push({ action, params }) } });
-  await onebot.sendText('private:456', '文字 [CQ:at,qq=all]');
-  assert.equal(calls[0].action, 'send_private_msg');
-  assert.deepEqual(calls[0].params.message, [{ type: 'text', data: { text: '文字 [CQ:at,qq=all]' } }]);
-  assert.equal(typeof onebot.callApi, 'undefined');
-  await assert.rejects(onebot.sendText('http://example.com', 'bad'), /chatId/);
+  const bare = new QQAdapter({ bot: {} });
+  assert.equal(typeof bare.callApi, 'undefined');
+  await assert.rejects(bare.sendText('private:456', '文字'), /发送接口/);
+  await assert.rejects(bare.sendText('http://example.com', 'bad'), /chatId/);
 });
 
 test('media must be a real file beneath the configured media directory', async () => {
@@ -95,16 +92,16 @@ test('media must be a real file beneath the configured media directory', async (
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
-test('flat Yunzai segment factories convert to OneBot data segments and gateway failures surface', async () => {
-  const calls = [];
+test('flat Yunzai segment factories pass through unchanged to pickGroup', async () => {
+  const sent = [];
   const adapter = new QQAdapter({
     segment: { at: qq => ({ type: 'at', qq }), text: text => ({ type: 'text', text }) },
-    bot: { callApi: async (action, params) => { calls.push({ action, params }); return { status: 'ok', retcode: 0 }; } },
+    bot: { pickGroup: () => ({ sendMsg: async content => sent.push(content) }) },
   });
   await adapter.mention('group:123', '456', '你好');
-  assert.deepEqual(calls[0].params.message, [{ type: 'at', data: { qq: '456' } }, { type: 'text', data: { text: '你好' } }]);
-  const failed = new QQAdapter({ bot: { callApi: async () => ({ status: 'failed', retcode: 1200, message: '权限不足' }) } });
-  await assert.rejects(failed.sendText('group:123', '消息'), /网关拒绝/);
+  assert.deepEqual(sent[0], [{ type: 'at', qq: '456' }, { type: 'text', text: '你好' }]);
+  const failed = new QQAdapter({ bot: { pickGroup: () => ({ sendMsg: async () => { throw new Error('权限不足'); } }) } });
+  await assert.rejects(failed.sendText('group:123', '消息'), /权限不足/);
 });
 
 test('multi-account global Bot manager follows the verified event self ID', async () => {
@@ -163,11 +160,13 @@ test('a failed in-flight TTS attempt does not send text fallback after cancellat
 });
 
 test('group info only returns the documented public fields', async () => {
-  const adapter = new QQAdapter({ bot: { callApi: async () => ({ data: {
+  const adapter = new QQAdapter({ bot: { pickGroup: () => ({ getInfo: async () => ({ data: {
     group_id: 123, group_name: '群名', member_count: 2, token: 'sensitive', internal: {},
-  } }) } });
+  } }) }) } });
   assert.deepEqual(await adapter.groupInfo('group:123'), { group_id: 123, group_name: '群名', member_count: 2 });
   await assert.rejects(adapter.groupInfo('private:456'), /群聊/);
+  const missing = new QQAdapter({ bot: { pickGroup: () => ({}) } });
+  await assert.rejects(missing.groupInfo('group:123'), /群信息接口/);
 });
 
 test('Guoba accepts known flat or nested fields and rejects prototype paths', () => {

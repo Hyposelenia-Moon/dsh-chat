@@ -65,7 +65,7 @@ export const schemas = [
   number('stickers.maxPerGroupPerHour', '每群每小时表情上限', 0, 100),
   number('stickers.maxStoreBytes', '表情库总字节数', 0, 10737418240),
   number('stickers.maxStoreFiles', '表情库总文件数', 0, 100000),
-  toggle('features.qzone', '开放 QQ 空间工具', '需 NapCat/Yunzai 适配器实际提供空间接口，默认关闭。'),
+  toggle('features.qzone', '开放 QQ 空间工具', '需当前 Yunzai 适配器实际提供空间接口，默认关闭。'),
   toggle('qzone.enabled', '启用 QQ 空间'),
   toggle('features.letters', '开放写信工具'),
   toggle('letters.enabled', '启用写信'),

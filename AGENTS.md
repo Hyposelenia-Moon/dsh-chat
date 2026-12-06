@@ -4,7 +4,7 @@ This file provides project-level guidance to AI coding agents (DSH) when working
 
 ## 项目概况
 
-DSH-Chat — Yunzai / NapCat 的 QQ 聊天插件：Yunzai 负责 QQ 登录、`#` 命令与群管，插件用 ACP（JSON-RPC over stdio）托管本地构建的 DSH 子进程做推理，所有 QQ 动作收敛为受控 MCP 工具。ESM（`"type": "module"`），GPL-3.0-only，Node **≥ 24.13**（内置 `node:sqlite`，不需要 better-sqlite3）。
+DSH-Chat — Yunzai 的 QQ 聊天插件：Yunzai 负责 QQ 登录、`#` 命令与群管，插件用 ACP（JSON-RPC over stdio）托管本地构建的 DSH 子进程做推理，所有 QQ 动作收敛为受控 MCP 工具。ESM（`"type": "module"`），GPL-3.0-only，Node **≥ 24.13**（内置 `node:sqlite`，不需要 better-sqlite3）。
 
 - **入口**：`index.js` → `apps/{chat,admin,panel}.js`（三个 Yunzai `plugin`）→ `lib/runtime.js`（唯一编排中枢，路由/队列/会话/工具/命令都在这里）
 - **分层**：`apps/`（事件薄壳）→ `lib/`（编排与各服务）→ `mcp/`（工具面）→ `model/`（SQLite 与建表）→ `backend/`（后端来源校验）→ `guoba/`（配置表单）

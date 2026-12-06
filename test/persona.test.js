@@ -56,6 +56,9 @@ test('guoba bulk JSON syncs cards by name and deletes the ones left out', t => {
   assert.deepEqual(syncPersonaCards('', db), {skipped:true});
   assert.equal(syncPersonaCards('not json', db).error, 'not json');
   assert.equal(syncPersonaCards('[{"name":""}]', db).error, 'no valid card');
+  // 空数组是「清空全部」，不该当成失败；锅巴未配卡的默认值就是 "[]"。
+  assert.deepEqual(syncPersonaCards('[]', db), {synced:0});
+  assert.equal(cards.list(owner).length, 0);
 });
 
 test('persona cards reject empty prompts and overlong names', t => {

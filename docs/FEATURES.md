@@ -14,7 +14,7 @@
 
 各服务构造参数为 `{ db, config, logger, adapter, mediaRoot }`，方法参数为 `(args, ctx)`。可信上下文 `ctx` 包含 `chatId`、`senderId`、`role`、`turnId`，其中角色必须来自 QQ 网关和主人配置。服务提供范围检查；调用方在 MCP 执行及定时任务真正执行前再次校验当前权限、总开关、群白名单、功能开关和频率。
 
-错误抛出 `FeatureError`，`code` 包括 `FEATURE_DISABLED`、`FORBIDDEN`、`INVALID_ARGUMENT`、`NOT_FOUND`、`QUOTA_EXCEEDED`、`UNSUPPORTED`。调用方使用固定错误码/文案转为结构化 MCP 错误，不透传原始异常；工具结果逐工具字段白名单并继续清理字符串中的 ID、凭据与路径，不返回原始网关对象。宿主已知的本轮 QQ 用户和消息目标只暴露别名，不保证任意文本中的全部个人信息均被识别。
+错误抛出 `FeatureError`，`code` 包括 `FEATURE_DISABLED`、`FORBIDDEN`、`INVALID_ARGUMENT`、`NOT_FOUND`、`QUOTA_EXCEEDED`、`UNSUPPORTED`。调用方使用固定错误码/文案转为结构化 MCP 错误，不透传原始异常；`lib/privacy.js` 的 `publicError` 维护全部对外错误码的固定文案，未登记的码与数字 JSON-RPC 码一律收敛为 `OPERATION_FAILED`；工具结果逐工具字段白名单并继续清理字符串中的 ID、凭据与路径，不返回原始网关对象。宿主已知的本轮 QQ 用户和消息目标只暴露别名，不保证任意文本中的全部个人信息均被识别。
 
 ## 模型与工具生命周期
 

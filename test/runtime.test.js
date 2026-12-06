@@ -210,6 +210,31 @@ test('same message id from different bots is not deduplicated and storage identi
   }finally{await f.close();}
 });
 
+test('non-QQ gateway events (stdin) are ignored instead of crashing the bridge',async()=>{
+  const f=fixture();try{
+    // Yunzai 的 stdin 适配器把 self_id / user_id 都填成字符串 "stdin"，
+    // 这类事件无法定位真实会话，必须放行给其他插件而不是抛 AdapterError。
+    const stdinEvent={message_type:'private',post_type:'message',self_id:'stdin',user_id:'stdin',message_id:1,message:[{type:'text',text:'任意文字'}],raw_message:'任意文字',sender:{user_id:'stdin',nickname:'stdin'}};
+    assert.equal(await f.runtime.handleEvent(stdinEvent),false);
+    assert.equal(await f.runtime.handleCommand({...stdinEvent,message:[{type:'text',text:'#dsh状态'}],raw_message:'#dsh状态'}),false);
+    assert.equal(f.acp.calls.length,0);assert.equal(f.sent.length,0);
+    // 真实事件不受影响。
+    assert.equal(await f.runtime.handleEvent(event('你好')),true);assert.equal(f.acp.prompts,1);
+  }finally{await f.close();}
+});
+test('turns record the confirmed model so failure and usage rows stay attributable',async()=>{
+  const f=fixture();try{
+    await f.runtime.handleEvent(event('第一句'));
+    const done=f.runtime.db.prepare('SELECT status,model FROM turns').get();
+    assert.equal(done.status,'completed');
+    assert.equal(done.model,model);
+    // 失败轮次同样要留下模型，否则事后无法判断是哪次调用出的错。
+    f.acp.behavior=async()=>{throw new Error('upstream exploded');};
+    await f.runtime.handleEvent(event('第二句',2));
+    const failed=f.runtime.db.prepare("SELECT status,model FROM turns WHERE status='failed'").get();
+    assert.equal(failed.model,model);
+  }finally{await f.close();}
+});
 test('an earlier queued turn keeps its event context after a newer same-bot event arrives',async()=>{
   const f=fixture();try{
     let release;const gate=new Promise(resolve=>{release=resolve;});let started;

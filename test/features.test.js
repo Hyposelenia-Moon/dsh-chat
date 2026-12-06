@@ -155,6 +155,14 @@ test('letters create actual text files, refuse unimplemented image output, and m
   assert.ok(service.get({ id: letter.id }, owner).sent_at);
 });
 
+test('scheduler refuses jobs without a bot account because delivery can never rebuild a context', async t => {
+  const options = await setup(t, { scheduler: { enabled: true } });
+  const first = new Scheduler(options);
+  // 旧任务的 self_id 可能是 NULL；没有机器人账号就无法 chatKey，创建阶段就要拒绝。
+  assert.throws(() => first.schedule({ kind: 'text_send', payload: { text: '无账号' } }, { ...owner, selfId: undefined }), errorCode('INVALID_CONTEXT'));
+  assert.equal(options.db.prepare('SELECT COUNT(*) AS n FROM jobs').get().n, 0);
+});
+
 test('scheduler persists retry/backoff and resumes via a fresh worker', async t => {
   const options = await setup(t, { scheduler: { enabled: true, retryBaseMs: 20, maxBatch: 10 } });
   let now = Date.now();

@@ -230,6 +230,30 @@ test('贴纸总库字段默认配置校验和锅巴声明保持一致', () => {
   }
 });
 
+test('锅巴数值范围不得宽于配置校验允许的范围', () => {
+  // 范围只能等于或窄于 validateConfig，否则会出现「锅巴能填、保存时被拒绝」的死角。
+  const ranges = {
+    'memory.maxInjected': [1, 20], 'media.timeoutMs': [1000, 60000],
+    'permissions.toolCallsPerMinute': [1, 1000], 'queue.concurrency': [1, 16],
+    'queue.maxPendingPerChat': [1, 100], 'queue.maxPendingTotal': [1, 1000],
+    'queue.timeoutMs': [1000, 900000], 'scheduler.maxAttempts': [1, 10],
+    'media.ttlHours': [1, 720], 'media.maxBytes': [1024, 52428800],
+    'media.maxCacheBytes': [0, 10737418240], 'media.cleanupIntervalMs': [10, 86400000],
+    'stickers.maxStoreBytes': [0, 10737418240], 'stickers.maxStoreFiles': [0, 100000],
+    'chat.maxMessageLength': [100, 10000], 'chat.maxInputLength': [100, 100000],
+    'logging.retentionDays': [1, 365],
+  };
+  for (const [field, [min, max]] of Object.entries(ranges)) {
+    const schema = schemas.find(row => row.field === field);
+    assert.ok(schema, `${field} 应当在锅巴中声明`);
+    assert.ok(schema.componentProps.min >= min, `${field} 的最小值不得低于 validateConfig 下限 ${min}`);
+    assert.ok(schema.componentProps.max <= max, `${field} 的最大值不得高于 validateConfig 上限 ${max}`);
+  }
+  // 这两项曾经与校验冲突：记忆条数允许 0（实际最少 1）、超时允许 120000（实际最多 60000）。
+  assert.equal(schemas.find(row => row.field === 'memory.maxInjected').componentProps.min, 1);
+  assert.equal(schemas.find(row => row.field === 'media.timeoutMs').componentProps.max, 60000);
+});
+
 test('媒体授权和下载额度按机器人 storageKey 隔离，拒绝旧 uploads 目录', async t => {
   const options = await setup(t, {media: {maxDownloadsPerChatPerHour: 1}});
   const media = new MediaStore({...options, root: options.mediaRoot}); t.after(() => media.stop());

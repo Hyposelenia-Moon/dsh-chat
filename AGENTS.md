@@ -47,7 +47,7 @@ DSH-Chat — Yunzai 的 QQ 聊天插件：Yunzai 负责 QQ 登录、`#` 命令�
 
 1. **ESM** — 全部 `import` / `export`，不用 `require`；插件入口允许顶层 `await`（Yunzai 用动态 `import()` 加载）
 2. **中文** — 注释、`name` / `dsc`、用户可见文案、文档一律简体中文；代码标识符保持英文
-3. **日志** — 统一 `Logger`（`lib/logger.js`）的 `event` + 字段风格，事件名用 `snake_case`；**不记录消息正文**（`logging.includeContent` 目前是未实现的开关，别假装它生效）
+3. **日志** — 统一 `Logger`（`lib/logger.js`）的 `event` + 字段风格，事件名用 `snake_case`；**默认不记录消息正文**，只有 `logging.includeContent: true` 才落正文且凭据仍脱敏
 4. **配置两层** — `config/default_config.yaml`（入库，默认值）→ `config/config.yaml`（运行时，**不入库**，`.gitignore` 已排除）；Guoba 只放行 `guoba/schema.js` 声明过的字段。新增配置项必须三处同步：默认值、`schema.js`、`lib/config.js` 的 `validateConfig`
 5. **依赖装在本插件目录** — `npm ci --ignore-scripts`；不要加 `pnpm-lock.yaml`，也不要装到 Yunzai 根（会改主仓库依赖清单）
 6. **代码改动必须带测试** — `test/*.test.js` 用 `node:test`，路径走 `os.tmpdir()`，**不得写插件的 `data/`**；修 bug 优先加"能真的转红"的回归断言
@@ -97,4 +97,4 @@ npm run doctor            # 本地配置 + SQLite/FTS5 + 后端校验（后端�
 - **WebUI 为官方界面**：`lib/webui.js` 启动后端的 `--profile web`（127.0.0.1 随机端口），本机需先 `dsh plugin --profile web add @deepseek-ai/dsh-web-app@0.2.1-rc.3`；npm 版 webServer 与 fork 的 `remote-access` 存在 peer 参数差异，已在 `packages/api/remote-access` 加空 peer 守卫
 - **本轮严格安全修复未完成真实验收**：历史后端 smoke/prompt 不代表当前策略已验收；尤其每 turn MCP close/resume 重挂、严格模型确认、取消与真实 QQ 收发需部署机验证（见 [验证记录](docs/VALIDATION.md)）
 - **已知未实现**：图片信件（返回 `UNSUPPORTED`）、向量检索、表情预览墙、视觉自动打标、Guoba 高级管理页；ACP 只给上下文 `used/size`，没有每轮 token/费用
-- **已知未修的小问题**：`logging.includeContent` 是死开关；`turns.model` 列从未写入；`permissions.groupOverrides` 未校验且未进 Guoba；MCP 端点仍是无二次鉴权的本机能力 URL，现按 turn 轮换并失效旧授权；同机进程窃取当前地址的风险仍存在。WebUI 为官方 DSH 界面（web profile）；帮助改为部署与状态菜单（渲染后端不可用时回退 `lib/help.js` 文本）；状态与会话摘要由 `#dsh状态` / 锅巴承担；人格卡按会话绑定，存于 `persona_cards` / `chat_persona`。
+- **已知未修的小问题**：`permissions.groupOverrides` 已校验但仍未进 Guoba（需手工编辑 `config.yaml`）；MCP 端点仍是无二次鉴权的本机能力 URL，现按 turn 轮换并失效旧授权；同机进程窃取当前地址的风险仍存在。WebUI 为官方 DSH 界面（web profile）；帮助改为部署与状态菜单（渲染后端不可用时回退 `lib/help.js` 文本）；状态与会话摘要由 `#dsh状态` / 锅巴承担；人格卡按会话绑定，存于 `persona_cards` / `chat_persona`。
